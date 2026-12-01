@@ -338,6 +338,9 @@ export default function BackCover({ origin, onClose }) {
                 {current.links.map((l) => (
                   <a key={l.href} href={l.href} className="text-neutral-100 underline underline-offset-4 hover:text-neutral-400">
                     {l.label}
+
+
+
                   </a>
                 ))}
               </div>
