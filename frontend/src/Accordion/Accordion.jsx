@@ -771,6 +771,8 @@ const Accordion = ({
   );
 
   const openIndex = controlled ? externalOpenIndex : internalOpenIndex;
+
+const activeIndex = isDesktop ? openIndex : (openIndex ?? defaultOpenIndexDesktop);
   const setOpenIndex = controlled ? onToggle : setInternalOpenIndex;
 
   const [pendingIndex, setPendingIndex] = useState(null);
@@ -834,19 +836,23 @@ const Accordion = ({
       // setIsDesktop(desktop);
       setClampSize(desktop ? getDesktopClamp() : getMobileClamp());
 
-      if (!controlled) {
-        if (desktop && openIndex === null) {
+      if ( !isDesktop && openIndex === null) {
+        
           setOpenIndex(defaultOpenIndexDesktop);
-        }
-        if (!desktop && openIndex !== null) {
-          setOpenIndex(null);
-        }
       }
-    };
+      
+      }
+
 
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, [openIndex, defaultOpenIndexDesktop, controlled, setOpenIndex]);
+
+  useEffect(() => {
+  if (!isDesktop && openIndex === null) {
+    setOpenIndex(defaultOpenIndexDesktop);
+  }
+}, [isDesktop]); //
 
   /* -------------------- СМЕНА ПРОДУКТА (forceCloseTrigger) -------------------- */
   // СИНХРОННАЯ часть: через useLayoutEffect — ДО отрисовки браузером.
@@ -908,8 +914,9 @@ const Accordion = ({
 
   /* -------------------- TOGGLE -------------------- */
   const toggleAccordion = (index) => {
-    if (!isDesktop && openIndex !== null) {
+    if (!isDesktop ) {
       setDirection(index > openIndex ? 1 : -1);
+      setOpenIndex(index)
     }
 
     if (isDesktop) {
@@ -1090,7 +1097,7 @@ const Accordion = ({
       {/* ---------- Active Product Title ---------- */}
       <div className="relative mb-3 overflow-hidden">
         {items.map((item, index) => {
-          const isActive = openIndex === index;
+          const isActive = activeIndex === index;
 
           return (
             <span
@@ -1118,7 +1125,7 @@ const Accordion = ({
       <div className="mb-4">
         <div className="grid grid-cols-3 border-b">
           {items.map((item, index) => {
-            const isActive = openIndex === index;
+            const isActive = activeIndex === index;
 
             return (
               <button
@@ -1155,7 +1162,7 @@ const Accordion = ({
         onTouchEnd={handleTabTouchEnd}
       >
         {items.map((item, index) => {
-          if (openIndex !== index) return null;
+          if (activeIndex !== index) return null;
 
           const isOverflowing = overflowMap[index];
           const isExpanded = expandedMap[index];
