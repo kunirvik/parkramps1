@@ -1627,7 +1627,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 
 import SocialButtons from "./SocialButtons/SocialButtons";
 import { ChevronRight, ChevronLeft } from "lucide-react";
-
+import { useIsDesktop } from "../hooks/useIsDesktop";
 const STYLE_ID = "film-gallery-styles";
 if (typeof document !== "undefined" && !document.getElementById(STYLE_ID)) {
   const s = document.createElement("style");

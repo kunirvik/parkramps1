@@ -1182,7 +1182,7 @@ const Accordion = ({
                   backdropFilter: "blur(16px)",
                   WebkitBackdropFilter: "blur(16px)",
                   border: "1px solid rgba(255, 255, 255, 0.2)",
-                  borderRadius: "10px",
+                  
                   padding: "14px 18px",
                   minHeight: `${clampSize}px`,
                   maxHeight: !isMeasured
@@ -1204,8 +1204,8 @@ const Accordion = ({
                     className="absolute bottom-0 left-0 w-full h-8 pointer-events-none"
                     style={{
                       background: "linear-gradient(to bottom, transparent, rgba(20,20,20,0.9))",
-                      borderBottomLeftRadius: "10px",
-                      borderBottomRightRadius: "10px",
+                      // borderBottomLeftRadius: "10px",
+                      // borderBottomRightRadius: "10px",
                     }}
                   />
                 )}
