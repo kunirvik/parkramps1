@@ -2147,7 +2147,26 @@ const activeCategoryLabel =
       >
         <MainView slide={currentSlide} index={activeIndex} total={slides.length} />
       </div>
+<button
+  onClick={handleClose}
+  aria-label="Назад"
+  className=" lg:hidden right-4 z-50 flex items-center justify-center w-10 h-10
+             bg-neutral-800/80 hover:bg-neutral-700 text-white/90 backdrop-blur-sm
+             transition-colors"
+>
+  <ChevronLeft size={20} />
+</button>
 
+{/* Кнопка перехода к продукту — справа от фотографии */}
+<button
+  onClick={handlePrimaryAction}
+  aria-label={canOpenProduct ? "Перейти до виробу" : "Закрити галерею"}
+  className=" lg:hidden  right-4 z-50 flex items-center justify-center w-10 h-10
+             bg-neutral-800/80 hover:bg-neutral-700 text-white/90 backdrop-blur-sm
+             transition-colors"
+>
+  <IconOpenProduct />
+</button>
       {/* Миниатюры — теперь всегда внизу, и на десктопе, и на мобилке */}
       <ThumbStrip
         slides={slides}
@@ -2165,7 +2184,7 @@ const activeCategoryLabel =
 <button
   onClick={handleClose}
   aria-label="Назад"
-  className="fixed top-20 left-4 z-50 flex items-center justify-center w-10 h-10
+  className="fixed md:hidden top-20 left-4 z-50 flex items-center justify-center w-10 h-10
              bg-neutral-800/80 hover:bg-neutral-700 text-white/90 backdrop-blur-sm
              transition-colors"
 >
@@ -2176,7 +2195,7 @@ const activeCategoryLabel =
 <button
   onClick={handlePrimaryAction}
   aria-label={canOpenProduct ? "Перейти до виробу" : "Закрити галерею"}
-  className="fixed top-20 right-4 z-50 flex items-center justify-center w-10 h-10
+  className="fixed md:hidden top-20 right-4 z-50 flex items-center justify-center w-10 h-10
              bg-neutral-800/80 hover:bg-neutral-700 text-white/90 backdrop-blur-sm
              transition-colors"
 >
