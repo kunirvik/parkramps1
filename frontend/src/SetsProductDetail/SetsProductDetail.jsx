@@ -707,7 +707,28 @@ const imageData = imageDataRef.current;
   }));
 
 
+const prevIsDesktopRef = useRef(isDesktop);
 
+useEffect(() => {
+  if (prevIsDesktopRef.current === isDesktop) return;
+  prevIsDesktopRef.current = isDesktop;
+
+  setAccordionState((prev) => {
+    if (isDesktop) {
+      // «вироби» на десктопе не имеет тела — всегда закрыт
+      const keepPurchase = prev.purchase === 0;
+      return {
+        purchase: keepPurchase ? 0 : null,
+        product: keepPurchase ? null : 0,
+        virobi: null,
+      };
+    }
+    // на мобильном должна быть активна ровно одна вкладка
+    const nothingOpen =
+      prev.purchase === null && prev.product === null && prev.virobi === null;
+    return nothingOpen ? { ...prev, product: 0 } : prev;
+  });
+}, [isDesktop, setAccordionState]);
 
 
   const [swiperInstances, setSwiperInstances] = useState({
