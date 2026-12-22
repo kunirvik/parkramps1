@@ -304,6 +304,8 @@ export default function MorphPoints({
   models,
   activeIndex = 0,
   look = LOOKS.hologram,
+  enabled = true,
+  onReady,
   zoom = 1,
   lift = 0,
   dive = false,
@@ -322,6 +324,7 @@ export default function MorphPoints({
   target.current = activeIndex;
   const spin = useRef();
   const dv = useRef(-1); // момент старта «наезда» на камеру
+  const warm = useRef(0);
   const fx = useRef({ index: 0, t0: -1, lastDeg: -1 });
 
   const samples = useMemo(
@@ -376,6 +379,13 @@ export default function MorphPoints({
   useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime;
     const f = fx.current;
+    if (!enabled) {
+      // загрузчик: прогреваем шейдер, анимацию сборки не стартуем
+      material.uniforms.uProgress.value = 0;
+      f.t0 = -1;
+      if (++warm.current === 3) onReady?.();
+      return;
+    }
     if (f.t0 < 0) f.t0 = t;
 
     if (target.current !== f.index) {
@@ -425,4 +435,4 @@ export default function MorphPoints({
       <points geometry={geometry} material={material} frustumCulled={false} />
     </group>
   );
-}      
+}

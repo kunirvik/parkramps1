@@ -1537,7 +1537,7 @@ import { Component, useState, useEffect, useRef, useCallback, useMemo, Suspense 
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Canvas } from "@react-three/fiber";
-import { Stats, useProgress } from "@react-three/drei";
+import { Stats } from "@react-three/drei";
 import { Leva, useControls } from "leva";
 import LoadingScreen from "../LoadingScreen/LodingScreen";
 // поправьте путь под вашу структуру папок
@@ -1590,7 +1590,7 @@ const SLIDES = [
 // Загрузите файл в Cloudinary (как raw) и вставьте ссылку.
 const EVENTS_INDEX = 2;
 const ENABLE_DANCERS = false; // true — вернуть танцующих человечков на Events
-const DANCER_URL = "https://res.cloudinary.com/dbx6muxub/raw/upload/v1795021355/Hip_Hop_Dancing_1_flomq0.fbx";
+const DANCER_URL = "https://res.cloudinary.com/dbx6muxub/raw/upload/ВАШ_ФАЙЛ/dancer.fbx";
 // Где стоят человечки (все смотрят на центр, где модель).
 // x: влево/вправо, y: вверх/вниз, z: ближе к камере (+) / дальше (−).
 // scale — размер конкретного человечка, turn — доворот в градусах.
@@ -1610,7 +1610,7 @@ const DANCERS = {
 // Десктоп: в ряд по горизонтали. Телефон: столбиком по вертикали.
 // position: [x, y, z] в единицах сцены (центр экрана = [0, 0, 0]).
 // fixed — не масштабируется вместе с моделями. delay — секунд до появления.
-const EVENT_PHOTOS = ["https://res.cloudinary.com/dbx6muxub/image/upload/v1793545979/skatesesh_zut6qt.jpg","https://res.cloudinary.com/dbx6muxub/image/upload/v1793545970/2020_peb5wz.jpg", "https://res.cloudinary.com/dbx6muxub/image/upload/v1793545973/bmxsesh_tkioiy.jpg" ];
+const EVENT_PHOTOS = ["/events/1.png", "/events/2.png", "/events/3.png"];
 const SPRITES = EVENT_PHOTOS.map((src, i) => ({
   slide: EVENTS_INDEX,
   src,
@@ -1741,7 +1741,9 @@ export default function MenuPage() {
 
   // лоадер: держим, пока реально не загрузятся модели (минимум 1.5 с, максимум 9 с).
   // Канвас монтируется сразу, поэтому модели грузятся и «прогреваются» под загрузчиком.
-  const { progress } = useProgress();
+  // сцена сама сообщает, когда модели загружены, разобраны и прогреты на видеокарте
+  const [stageReady, setStageReady] = useState(false);
+  const onStageReady = useCallback(() => setStageReady(true), []);
   const [minDone, setMinDone] = useState(false);
   const [giveUp, setGiveUp] = useState(false);
   useEffect(() => {
@@ -1752,7 +1754,9 @@ export default function MenuPage() {
       clearTimeout(b);
     };
   }, []);
-  const assetsReady = progress >= 100 || giveUp;
+  const assetsReady = stageReady || giveUp;
+  // анимация появления стартует, когда загрузчик начинает уходить (а не после него)
+  const revealed = !isLoading || isFadingOut;
   useEffect(() => {
     if (!(minDone && assetsReady)) return;
     setIsFadingOut(true);
@@ -1883,7 +1887,8 @@ export default function MenuPage() {
                   {look.style === "morph" ? (
                     <MorphPoints
                       models={morphModels}
-                      enabled={!isLoading}
+                      enabled={revealed}
+                      onReady={onStageReady}
                       activeIndex={index}
                       look={look}
                       zoom={zoom}
@@ -1897,7 +1902,8 @@ export default function MenuPage() {
                     <SkateparkStage
                       models={flatModels}
                       slideMap={slideMap}
-                      enabled={!isLoading}
+                      enabled={revealed}
+                      onReady={onStageReady}
                       mode="swap"
                       activeIndex={index}
                       look={look}
@@ -1961,14 +1967,14 @@ export default function MenuPage() {
         <div className="relative z-10 flex flex-col items-center gap-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:absolute md:inset-x-0 md:bottom-0 md:pb-8">
           {/* слово под фигурой: программный текст, декодируется при смене */}
           <GlitchPlate
-            active={!isLoading && !leaving}
+            active={revealed && !leaving}
             trigger={index}
             reduced={reduced}
             color={isLast ? "#f9a8d4" : look.color}
           >
           <GlitchText
             text={`> ${SLIDES[index].word}`}
-            active={!isLoading && !leaving}
+            active={revealed && !leaving}
             reduced={reduced}
             cursor
             color={isLast ? "#f9a8d4" : look.color}
@@ -1981,7 +1987,7 @@ export default function MenuPage() {
           <GlitchButton
             label="explore"
             onClick={goCatalogue}
-            active={!isLoading && !leaving}
+            active={revealed && !leaving}
             reduced={reduced}
             color={isLast ? "#f9a8d4" : look.color}
           />

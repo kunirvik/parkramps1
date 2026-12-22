@@ -494,7 +494,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import { LOOKS, makeMaterial, applyLook, applyMaterial } from '../SkateparkStage/GlitchMaterial';
+import { LOOKS, makeMaterial, applyLook, applyMaterial } from './GlitchMaterial';
 
 /*
   Режим mesh: прозрачные глитч-модели (стирание сверху вниз → перерисовка снизу вверх).
@@ -535,6 +535,7 @@ export default function SkateparkStage({
   models,
   slideMap, // [[0],[1,2,3],[4]] — какие модели показываются на каком слайде
   enabled = true, // false: идёт загрузка — только «прогреваем» видеокарту
+  onReady, // вызывается один раз, когда модели загружены и прогреты
   mode = 'swap',
   activeIndex,
   look = LOOKS.hologram,
@@ -560,6 +561,7 @@ export default function SkateparkStage({
 
   const spin = useRef();
   const dv = useRef(-1); // момент старта «наезда» на камеру
+  const warm = useRef(0);
   const groups = useRef([]);
   const fx = useRef({
     phase: 'in',
@@ -610,6 +612,7 @@ export default function SkateparkStage({
       f.phase = 'in';
       f.t0 = -1;
       f.reveal = 0;
+      if (++warm.current === 3) onReady?.(); // кадры отрисованы — можно убирать загрузчик
       items.forEach((it, i) => {
         it.mats.forEach((m) => (m.uniforms.uReveal.value = 0));
         if (groups.current[i]) groups.current[i].visible = true;

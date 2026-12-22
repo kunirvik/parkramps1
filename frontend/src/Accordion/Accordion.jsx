@@ -768,7 +768,9 @@ const Accordion = ({
 }) => {
   const [internalOpenIndex, setInternalOpenIndex] = useState(() =>
     window.innerWidth >= 1024 ? defaultOpenIndexDesktop : null
-  );
+  ); 
+   const internalIsDesktop = useIsDesktop(); // тот же хук, как фолбэк если проп не передан
+ 
  const isDesktop = isDesktopProp ?? internalIsDesktop;
   const openIndex = controlled ? externalOpenIndex : internalOpenIndex;
 
@@ -777,7 +779,6 @@ const activeIndex = isDesktop ? openIndex : (openIndex ?? defaultOpenIndexDeskto
 
   const [pendingIndex, setPendingIndex] = useState(null);
   // const [isDesktop, setIsDesktop] = useState(() => window.innerWidth >= 1024);
-   const internalIsDesktop = useIsDesktop(); // тот же хук, как фолбэк если проп не передан
  
   const [clampSize, setClampSize] = useState(() =>
     window.innerWidth >= 1024 ? getDesktopClamp() : getMobileClamp()
@@ -1029,7 +1030,7 @@ const activeIndex = isDesktop ? openIndex : (openIndex ?? defaultOpenIndexDeskto
                   isOpen ? "min-h-[200px] w-[90%] opacity-100" : "max-h-0  opacity-0"
                 }`}
               >
-                <div
+                {/* <div
                   ref={(el) => (contentRefs.current[index] = el)}
                   className="text-[#717171] text-[clamp(15px,2vw,17px)]"
                   style={{
@@ -1065,7 +1066,35 @@ const activeIndex = isDesktop ? openIndex : (openIndex ?? defaultOpenIndexDeskto
                       }}
                     />
                   )}
-                </div>
+                </div> */}
+
+<GlitchPlate
+  innerRef={(el) => (contentRefs.current[index] = el)}
+  active={contentVisible}
+  trigger={forceCloseTrigger}
+  color={PLATE_COLOR}
+  className="text-[#717171] text-[clamp(15px,2vw,17px)]"
+  extraTransition={suppressHeightTransition ? "" : "max-height 300ms ease"}
+  style={{
+    padding: "20px 24px",
+    maxHeight: !isMeasured
+      ? `${clampSize}px`
+      : isOverflowing && !isExpanded
+        ? `${clampSize}px`
+        : "3000px",
+    overflow: "hidden",
+  }}
+  overlay={
+    (!isMeasured || (isOverflowing && !isExpanded)) && (
+      <div
+        className="absolute bottom-0 left-0 w-full h-10 pointer-events-none"
+        style={{ background: "linear-gradient(to bottom, transparent, rgba(20,20,20,0.9))" }}
+      />
+    )
+  }
+>
+  {item.content}
+</GlitchPlate> 
 
                 {contentVisible && isOverflowing && !isExpanded && (
                   <button
@@ -1181,7 +1210,7 @@ const activeIndex = isDesktop ? openIndex : (openIndex ?? defaultOpenIndexDeskto
                   : "opacity 260ms ease, transform 260ms ease",
               }}
             >
-              <div
+              {/* <div
                 ref={(el) => (contentRefs.current[index] = el)}
                 className="text-sm text-[#717171]"
                 style={{
@@ -1216,8 +1245,33 @@ const activeIndex = isDesktop ? openIndex : (openIndex ?? defaultOpenIndexDeskto
                     }}
                   />
                 )}
-              </div>
-
+              </div> */}
+<GlitchPlate
+  innerRef={(el) => (contentRefs.current[index] = el)}
+  color={PLATE_COLOR}
+  className="text-sm text-[#717171]"
+  extraTransition={suppressHeightTransition ? "" : "max-height 300ms ease"}
+  style={{
+    padding: "14px 18px",
+    minHeight: `${clampSize}px`,
+    maxHeight: !isMeasured
+      ? `${clampSize}px`
+      : isOverflowing && !isExpanded
+        ? `${clampSize}px`
+        : "2000px",
+    overflow: "hidden",
+  }}
+  overlay={
+    (!isMeasured || (isOverflowing && !isExpanded)) && (
+      <div
+        className="absolute bottom-0 left-0 w-full h-8 pointer-events-none"
+        style={{ background: "linear-gradient(to bottom, transparent, rgba(20,20,20,0.9))" }}
+      />
+    )
+  }
+>
+  {item.content}
+</GlitchPlate>
               {contentVisible &&  isOverflowing && (
                 <button
                   onClick={() =>
