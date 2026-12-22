@@ -1610,7 +1610,7 @@ const DANCERS = {
 // Десктоп: в ряд по горизонтали. Телефон: столбиком по вертикали.
 // position: [x, y, z] в единицах сцены (центр экрана = [0, 0, 0]).
 // fixed — не масштабируется вместе с моделями. delay — секунд до появления.
-const EVENT_PHOTOS = ["/events/1.png", "/events/2.png", "/events/3.png"];
+const EVENT_PHOTOS = ["https://res.cloudinary.com/dbx6muxub/image/upload/v1793545979/skatesesh_zut6qt.jpg", "https://res.cloudinary.com/dbx6muxub/image/upload/v1793545975/halloween_atqllp.jpg", "https://res.cloudinary.com/dbx6muxub/image/upload/v1793545979/skatesesh_zut6qt.jpg"];
 const SPRITES = EVENT_PHOTOS.map((src, i) => ({
   slide: EVENTS_INDEX,
   src,
