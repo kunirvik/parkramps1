@@ -2184,7 +2184,7 @@ const activeCategoryLabel =
 <button
   onClick={handleClose}
   aria-label="Назад"
-  className="fixed md:hidden top-20 left-4 z-50 flex items-center justify-center w-10 h-10
+  className="fixed lg:hidden top-20 left-4 z-50 flex items-center justify-center w-10 h-10
              bg-neutral-800/80 hover:bg-neutral-700 text-white/90 backdrop-blur-sm
              transition-colors"
 >
@@ -2195,7 +2195,7 @@ const activeCategoryLabel =
 <button
   onClick={handlePrimaryAction}
   aria-label={canOpenProduct ? "Перейти до виробу" : "Закрити галерею"}
-  className="fixed md:hidden top-20 right-4 z-50 flex items-center justify-center w-10 h-10
+  className="fixed lg:hidden top-20 right-4 z-50 flex items-center justify-center w-10 h-10
              bg-neutral-800/80 hover:bg-neutral-700 text-white/90 backdrop-blur-sm
              transition-colors"
 >
