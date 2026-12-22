@@ -769,7 +769,7 @@ const Accordion = ({
   const [internalOpenIndex, setInternalOpenIndex] = useState(() =>
     window.innerWidth >= 1024 ? defaultOpenIndexDesktop : null
   );
-
+ const isDesktop = isDesktopProp ?? internalIsDesktop;
   const openIndex = controlled ? externalOpenIndex : internalOpenIndex;
 
 const activeIndex = isDesktop ? openIndex : (openIndex ?? defaultOpenIndexDesktop);
@@ -778,7 +778,7 @@ const activeIndex = isDesktop ? openIndex : (openIndex ?? defaultOpenIndexDeskto
   const [pendingIndex, setPendingIndex] = useState(null);
   // const [isDesktop, setIsDesktop] = useState(() => window.innerWidth >= 1024);
    const internalIsDesktop = useIsDesktop(); // тот же хук, как фолбэк если проп не передан
-  const isDesktop = isDesktopProp ?? internalIsDesktop;
+ 
   const [clampSize, setClampSize] = useState(() =>
     window.innerWidth >= 1024 ? getDesktopClamp() : getMobileClamp()
   );
