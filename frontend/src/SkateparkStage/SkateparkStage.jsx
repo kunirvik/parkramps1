@@ -494,7 +494,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import { LOOKS, makeMaterial, applyLook, applyMaterial } from './glitchMaterial';
+import { LOOKS, makeMaterial, applyLook, applyMaterial } from '../SkateparkStage/GlitchMaterial';
 
 /*
   Режим mesh: прозрачные глитч-модели (стирание сверху вниз → перерисовка снизу вверх).
