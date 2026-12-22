@@ -1548,7 +1548,22 @@ import Effects from "../SkateparkStage/Effects";
 import GlitchText from "../SkateparkStage/GlitchText";
 import GlitchButton from "../SkateparkStage/GlitchButton";
 import GlitchSprite from "../SkateparkStage/GlitchSprite";
+import GlitchPlate from "../SkateparkStage/GlitchPlate";
 import { LOOKS } from "../SkateparkStage/GlitchMaterial";
+
+/*
+  Одно слово = одна модель. Единственный источник правды — index.
+  Когда index меняется, текст анимируется, а модель стирается (глитч)
+  и перерисовывается в модель, привязанную к новому слову.
+
+  Переключать можно: колесом мыши, свайпом, стрелками, точками внизу,
+  а если ничего не трогать — само раз в AUTO_MS.
+
+  Настройка внешнего вида: откройте страницу с ?debug (например /?debug) —
+  появится панель с пресетами и ползунками. Понравившиеся значения
+  перенесите в DEFAULT_LOOK / DEFAULT_STYLE ниже.
+*/
+
 const GLB = {
   sp1: "https://res.cloudinary.com/dbx6muxub/image/upload/v1793542923/sp1_f0qnhd.glb",
   mini: "https://res.cloudinary.com/dbx6muxub/image/upload/v1794991173/mini_pwew3g.glb",
@@ -1557,46 +1572,24 @@ const GLB = {
 };
 
 /*
-  models — модели слайда на десктопе.
-  mobile — (необязательно) модели слайда на телефоне. Можно несколько:
-           они встают в столбик по position: [x, y, z]; y плюс — выше, минус — ниже.
-           Одну и ту же модель можно повторять; rotY (градусы) поворачивает копию,
-           чтобы они не были одинаковыми. Нет mobile — на телефоне то же, что на десктопе.
-  scale  — размер конкретной модели (1 = исходный).
+  models — модели слайда (одна или несколько; пустой список — модели нет).
+  mobile — (необязательно) другой набор моделей для телефона. Сейчас не используется:
+           на телефоне те же одиночные модели, это легче для видеокарты.
+           Пример столбика: mobile: [{ url, scale: 0.6, position: [0, 1.7, 0] }, ...]
+  scale  — размер конкретной модели (1 = исходный), rotY — доворот в градусах.
 */
 const SLIDES = [
-  {
-    word: "Skateparks",
-    models: [{ url: GLB.sp1, scale: 1.15 }],
-    mobile: [
-      { url: GLB.sp1, scale: 0.7, position: [0, 1.5, 0] },
-      { url: GLB.sp1, scale: 0.7, position: [0, -1.5, 0], rotY: 140 },
-    ],
-  },
-  {
-    word: "Ramps",
-    models: [{ url: GLB.mini, scale: 1.0 }],
-    mobile: [
-      { url: GLB.mini, scale: 0.6, position: [0, 1.7, 0] },
-      { url: GLB.mini, scale: 0.6, position: [0, 0, 0], rotY: 90 },
-      { url: GLB.mini, scale: 0.6, position: [0, -1.7, 0], rotY: 200 },
-    ],
-  },
-  { word: "Events", models: [{ url: GLB.logo, scale: 1.1 }] },
+  { word: "Skateparks", models: [{ url: GLB.sp1, scale: 1.15 }] },
+  { word: "Ramps", models: [{ url: GLB.mini, scale: 1.0 }] },
+  { word: "Events", models: [] }, // вместо модели — три фото (EVENT_PHOTOS ниже)
   { word: "Parkramps", models: [{ url: GLB.park, scale: 1.0 }] },
-];
-
-// PNG-фото в том же глитч-стиле (например скейтер над скейтпарком).
-// slide — на каком слайде появляется; position — где стоит (единицы сцены, как у моделей);
-// height — высота; mobilePosition — другое место на телефоне. Файл положите в /public.
-const SPRITES = [
-  { slide: 0, src: "https://res.cloudinary.com/dbx6muxub/image/upload/v1793545970/2020_peb5wz.jpg", position: [0, 1.1, 0.4], height: 1.3, mobilePosition: [0, 0, 0.5] },
 ];
 
 // Танцующие человечки на слайде Events.
 // Нужен FBX с mixamo.com (Format: FBX Binary, Skin: With Skin, лучше In Place).
 // Загрузите файл в Cloudinary (как raw) и вставьте ссылку.
 const EVENTS_INDEX = 2;
+const ENABLE_DANCERS = false; // true — вернуть танцующих человечков на Events
 const DANCER_URL = "https://res.cloudinary.com/dbx6muxub/raw/upload/v1795021355/Hip_Hop_Dancing_1_flomq0.fbx";
 // Где стоят человечки (все смотрят на центр, где модель).
 // x: влево/вправо, y: вверх/вниз, z: ближе к камере (+) / дальше (−).
@@ -1612,6 +1605,22 @@ const DANCERS = {
     { pos: [0.1, -0.6, -1.0], scale: 0.9 }, // позади модели
   ],
 };
+
+// Три PNG-фото на слайде Events в стиле моделей. Положите файлы в /public/events/.
+// Десктоп: в ряд по горизонтали. Телефон: столбиком по вертикали.
+// position: [x, y, z] в единицах сцены (центр экрана = [0, 0, 0]).
+// fixed — не масштабируется вместе с моделями. delay — секунд до появления.
+const EVENT_PHOTOS = ["https://res.cloudinary.com/dbx6muxub/image/upload/v1793545979/skatesesh_zut6qt.jpg","https://res.cloudinary.com/dbx6muxub/image/upload/v1793545970/2020_peb5wz.jpg", "https://res.cloudinary.com/dbx6muxub/image/upload/v1793545973/bmxsesh_tkioiy.jpg" ];
+const SPRITES = EVENT_PHOTOS.map((src, i) => ({
+  slide: EVENTS_INDEX,
+  src,
+  fixed: true,
+  delay: i * 0.25,
+  height: 1.3, // десктоп
+  position: [(i - 1) * 1.75, i === 1 ? 0.15 : 0, 0],
+  mobileHeight: 1.3, // телефон
+  mobilePosition: [0, (1 - i) * 1.6, 0],
+}));
 
 
 const AUTO_MS = 5000; // автосмена (переход длится ~2 с)
@@ -1693,7 +1702,7 @@ export default function MenuPage() {
     let k = 0;
     return layouts.map((l) => l.map(() => k++));
   }, [layouts]);
-  const morphModels = useMemo(() => layouts.map((l) => l[0]), [layouts]); // morph: по одной модели на слайд
+  const morphModels = useMemo(() => layouts.map((l) => l[0] ?? layouts[0][0]), [layouts]); // morph: по одной модели на слайд
   useEffect(() => {
     preloadModels(flatModels);
   }, [flatModels]);
@@ -1751,11 +1760,11 @@ export default function MenuPage() {
     return () => clearTimeout(t);
   }, [minDone, assetsReady]);
 
-  // танцоры (тяжёлый FBX) подключаем позже, когда первая анимация уже отыграла
-  const [dancersOn, setDancersOn] = useState(false);
+  // фото и танцоры подключаем позже, когда первая анимация уже отыграла
+  const [extrasOn, setExtrasOn] = useState(false);
   useEffect(() => {
     if (isLoading) return;
-    const t = setTimeout(() => setDancersOn(true), 2500);
+    const t = setTimeout(() => setExtrasOn(true), 2500);
     return () => clearTimeout(t);
   }, [isLoading]);
 
@@ -1906,7 +1915,7 @@ export default function MenuPage() {
                 {/* танцующие человечки только на слайде Events. Подключаются позже
                     (тяжёлый FBX), со своим Suspense и Safe: если грузится долго или
                     не загрузился, модели и текст всё равно показываются. */}
-                {dancersOn && (
+                {extrasOn && ENABLE_DANCERS && (
                   <Safe>
                     <Suspense fallback={null}>
                       <Dancers
@@ -1921,17 +1930,18 @@ export default function MenuPage() {
                 )}
 
                 {/* PNG-фото в стиле моделей (SPRITES выше) */}
-                {SPRITES.map((sp, i) => (
+                {extrasOn && SPRITES.map((sp, i) => (
                   <Safe key={i}>
                     <Suspense fallback={null}>
                       <GlitchSprite
                         src={sp.src}
                         position={isDesktop ? sp.position : sp.mobilePosition ?? sp.position}
-                        height={sp.height}
+                        height={isDesktop ? sp.height : sp.mobileHeight ?? sp.height}
+                        delay={sp.delay ?? 0}
                         visible={index === sp.slide && !leaving}
                         look={look}
-                        zoom={zoom}
-                        lift={lift}
+                        zoom={sp.fixed ? 1 : zoom}
+                        lift={sp.fixed ? 0 : lift}
                         reduced={reduced}
                       />
                     </Suspense>
@@ -1950,6 +1960,12 @@ export default function MenuPage() {
         {/* ===== Низ: кнопка + индикаторы ===== */}
         <div className="relative z-10 flex flex-col items-center gap-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:absolute md:inset-x-0 md:bottom-0 md:pb-8">
           {/* слово под фигурой: программный текст, декодируется при смене */}
+          <GlitchPlate
+            active={!isLoading && !leaving}
+            trigger={index}
+            reduced={reduced}
+            color={isLast ? "#f9a8d4" : look.color}
+          >
           <GlitchText
             text={`> ${SLIDES[index].word}`}
             active={!isLoading && !leaving}
@@ -1959,6 +1975,7 @@ export default function MenuPage() {
             className="text-center"
             style={{ fontSize: "clamp(18px, 5.2vw, 40px)", letterSpacing: "0.14em", opacity: 0.9 }}
           />
+          </GlitchPlate>
 
           {/* кнопка в том же стиле; клик → наезд модели → ваш LoadingScreen → /catalogue */}
           <GlitchButton
@@ -2003,7 +2020,6 @@ export default function MenuPage() {
     </>
   );
 }
-
 
 // // Если что-то в 3D упало (не загрузился файл, нет WebGL), страница не белеет —
 // // просто не показывается этот кусок. Причина будет в консоли.

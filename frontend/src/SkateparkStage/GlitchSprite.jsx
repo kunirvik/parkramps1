@@ -81,11 +81,13 @@ export default function GlitchSprite({
   look,
   zoom = 1,
   lift = 0,
+  delay = 0, // секунд до появления (чтобы фото появлялись по очереди)
   reduced = false,
 }) {
   const tex = useTexture(src);
   const group = useRef();
   const state = useRef({ m: 0 });
+  const since = useRef(-1);
 
   const { mat, aspect } = useMemo(() => {
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -132,8 +134,13 @@ export default function GlitchSprite({
 
   useFrame(({ clock }, delta) => {
     const s = state.current;
-    s.m = THREE.MathUtils.clamp(s.m + (visible ? 1 : -1) * delta * (visible ? 1 / 1.5 : 1 / 0.55), 0, 1);
-    if (reduced) s.m = visible ? 1 : 0;
+    const now = clock.elapsedTime;
+    if (visible) {
+      if (since.current < 0) since.current = now;
+    } else since.current = -1;
+    const go = visible && now - since.current >= delay;
+    s.m = THREE.MathUtils.clamp(s.m + (go ? 1 : -1) * delta * (go ? 1 / 1.5 : 1 / 0.55), 0, 1);
+    if (reduced) s.m = go ? 1 : 0;
 
     const moving = s.m > 0 && s.m < 1;
     const u = mat.uniforms;
