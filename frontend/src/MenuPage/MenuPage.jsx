@@ -531,11 +531,11 @@
 //     </div></>
 //   );
 // }
-import { Component, useState, useEffect, useRef, useCallback, Suspense } from "react";
+import { Component, useState, useEffect, useRef, useCallback, useMemo, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Canvas } from "@react-three/fiber";
-import { useFBX } from "@react-three/drei";
+import { Stats, useProgress } from "@react-three/drei";
 import { Leva, useControls } from "leva";
 import LoadingScreen from "../LoadingScreen/LodingScreen";
 // поправьте путь под вашу структуру папок
@@ -543,9 +543,25 @@ import SkateparkStage, { preloadModels } from "../SkateparkStage/SkateparkStage"
 import MorphPoints from "../SkateparkStage/MorphPoints";
 import Dancers from "../SkateparkStage/Dancers";
 import Effects from "../SkateparkStage/Effects";
-import { LOOKS } from "../SkateparkStage/GlitchMaterial";
 import GlitchText from "../SkateparkStage/GlitchText";
 import GlitchButton from "../SkateparkStage/GlitchButton";
+import GlitchSprite from "../SkateparkStage/GlitchSprite";
+import { LOOKS } from "../SkateparkStage/glitchMaterial";
+// import { Component, useState, useEffect, useRef, useCallback, Suspense } from "react";
+// import { useNavigate } from "react-router-dom";
+// import { motion } from "framer-motion";
+// import { Canvas } from "@react-three/fiber";
+// import { useFBX } from "@react-three/drei";
+// import { Leva, useControls } from "leva";
+// import LoadingScreen from "../LoadingScreen/LodingScreen";
+// // поправьте путь под вашу структуру папок
+// import SkateparkStage, { preloadModels } from "../SkateparkStage/SkateparkStage";
+// import MorphPoints from "../SkateparkStage/MorphPoints";
+// import Dancers from "../SkateparkStage/Dancers";
+// import Effects from "../SkateparkStage/Effects";
+// import { LOOKS } from "../SkateparkStage/glitchMaterial";
+// import GlitchText from "../SkateparkStage/GlitchText";
+// import GlitchButton from "../SkateparkStage/GlitchButton";
 /*
   Одно слово = одна модель. Единственный источник правды — index.
   Когда index меняется, текст анимируется, а модель стирается (глитч)
@@ -559,12 +575,12 @@ import GlitchButton from "../SkateparkStage/GlitchButton";
   перенесите в DEFAULT_LOOK / DEFAULT_STYLE ниже.
 */
 
-const SLIDES = [
-  { word: "Skateparks", model: { url: "https://res.cloudinary.com/dbx6muxub/image/upload/v1793542923/sp1_f0qnhd.glb", scale: 1.15 } },
-  { word: "Ramps",      model: { url: "https://res.cloudinary.com/dbx6muxub/image/upload/v1794991173/mini_pwew3g.glb",      scale: 1.0 } },
-  { word: "Events",     model: { url: "https://res.cloudinary.com/dbx6muxub/image/upload/v1795107447/box_ohvvi6.glb",    scale: 1.1 } },
-  { word: "Parkramps",  model: { url: "https://res.cloudinary.com/dbx6muxub/image/upload/v1786811336/model_eteyx8.glb",  scale: 1.0 } },
-];
+// const SLIDES = [
+//   { word: "Skateparks", model: { url: "https://res.cloudinary.com/dbx6muxub/image/upload/v1793542923/sp1_f0qnhd.glb", scale: 1.15 } },
+//   { word: "Ramps",      model: { url: "https://res.cloudinary.com/dbx6muxub/image/upload/v1794991173/mini_pwew3g.glb",      scale: 1.0 } },
+//   { word: "Events",     model: { url: "https://res.cloudinary.com/dbx6muxub/image/upload/v1795107447/box_ohvvi6.glb",    scale: 1.1 } },
+//   { word: "Parkramps",  model: { url: "https://res.cloudinary.com/dbx6muxub/image/upload/v1786811336/model_eteyx8.glb",  scale: 1.0 } },
+// ];
 // const MODELS = SLIDES.map((s) => s.model);
 
 // // Танцующие человечки на слайде Events.
@@ -856,13 +872,13 @@ const SLIDES = [
 //   );
 // }
 
-const MODELS = SLIDES.map((s) => s.model);
+// const MODELS = SLIDES.map((s) => s.model);
 
 // Танцующие человечки на слайде Events.
 // Нужен FBX с mixamo.com (Format: FBX Binary, Skin: With Skin, лучше In Place).
 // Загрузите файл в Cloudinary (как raw) и вставьте ссылку.
-const EVENTS_INDEX = 2;
-const DANCER_URL = "https://res.cloudinary.com/dbx6muxub/raw/upload/v1795021355/Hip_Hop_Dancing_1_flomq0.fbx";
+// const EVENTS_INDEX = 2;
+// const DANCER_URL = "https://res.cloudinary.com/dbx6muxub/raw/upload/v1795021355/Hip_Hop_Dancing_1_flomq0.fbx";
 
 // const DANCERS = {
 //   height: 0.7,
@@ -1185,6 +1201,405 @@ const DANCER_URL = "https://res.cloudinary.com/dbx6muxub/raw/upload/v1795021355/
 //     </>
 //   );
 // }
+// const DANCERS = {
+//   height: 0.7,
+//   target: [0, 0, 0],
+//   spots: [
+//     { pos: [-1.8, -0.7, 0.3] }, // слева
+//     { pos: [1.8, -0.7, 0.3] }, // справа
+//     { pos: [-0.9, -0.8, 1.3] }, // ближе к камере, левее
+//     { pos: [1.0, -0.8, 1.1] }, // ближе к камере, правее
+//     { pos: [0.1, -0.6, -1.0], scale: 0.9 }, // позади модели
+//   ],
+// };
+
+// // грузим модели, пока висит LoadingScreen
+// preloadModels(MODELS);
+// useFBX.preload(DANCER_URL);
+
+// const AUTO_MS = 5000; // автосмена (переход длится ~2 с)
+// const LOCK_MS = 2200; // пауза после смены, чтобы анимация успела доиграть
+
+// // Значения по умолчанию (когда панель скрыта).
+// // Пресеты: hologram | wireframe | xray | neon | ink (ink — для светлого фона)
+// const DEFAULT_PRESET = "hologram";
+// const DEFAULT_STYLE = "mesh"; // 'mesh' (сетка) | 'morph' (точки, перетекают друг в друга)
+
+// // Размер моделей: 1 = исходный. Меньше — модель меньше, больше — крупнее.
+// const DESKTOP_ZOOM = 1.35; // ширина ≥ 768px (было 1.6)
+// const MOBILE_ZOOM = 0.85; // телефоны
+// const DESKTOP_LIFT = 0.35;
+// const MOBILE_LIFT = 0;
+
+// // Клик по explore: модель «наезжает» на камеру (DIVE_MS), затем появляется
+// // ваш LoadingScreen (LOAD_MS), затем переход на /catalogue.
+// const DIVE_MS = 1100;
+// const LOAD_MS = 1600;
+
+// // Если что-то в 3D упало (не загрузился файл, нет WebGL), страница не белеет —
+// // просто не показывается этот кусок. Причина будет в консоли.
+// class Safe extends Component {
+//   state = { failed: false };
+//   static getDerivedStateFromError() {
+//     return { failed: true };
+//   }
+//   componentDidCatch(e) {
+//     console.warn("[3D] не загрузилось:", e);
+//   }
+//   render() {
+//     return this.state.failed ? null : this.props.children;
+//   }
+// }
+
+// export default function MenuPage() {
+//   const [index, setIndex] = useState(0);
+//   const [isLoading, setIsLoading] = useState(true);
+//   const [isFadingOut, setIsFadingOut] = useState(false);
+//   const navigate = useNavigate();
+
+//   const lockRef = useRef(0);
+//   const touchY = useRef(null);
+//   const glitchRef = useRef(0); // сила глитча → хроматическая аберрация
+
+//   // уход со страницы: idle → dive (модель летит на камеру) → loading (ваш экран) → /catalogue
+//   const [phase, setPhase] = useState("idle");
+//   const leaving = phase !== "idle";
+//   const leavingRef = useRef(false);
+//   const timers = useRef([]);
+//   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+//   // десктоп (как md: в Tailwind) — модель крупнее, сцена на весь экран
+//   const [isDesktop, setIsDesktop] = useState(
+//     () => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches
+//   );
+//   useEffect(() => {
+//     const mq = window.matchMedia("(min-width: 768px)");
+//     const on = () => setIsDesktop(mq.matches);
+//     if (mq.addEventListener) mq.addEventListener("change", on);
+//     else mq.addListener(on);
+//     return () => {
+//       if (mq.removeEventListener) mq.removeEventListener("change", on);
+//       else mq.removeListener(on);
+//     };
+//   }, []);
+//   const zoom = isDesktop ? DESKTOP_ZOOM : MOBILE_ZOOM;
+//   const lift = isDesktop ? DESKTOP_LIFT : MOBILE_LIFT;
+
+//   const reduced =
+//     typeof window !== "undefined" &&
+//     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+//   const debug =
+//     typeof window !== "undefined" &&
+//     new URLSearchParams(window.location.search).has("debug");
+
+//   // панель настройки эффектов (скрыта без ?debug, но значения работают всегда)
+//   const [look, setLook] = useControls(() => ({
+//     preset: {
+//       value: DEFAULT_PRESET,
+//       options: Object.keys(LOOKS),
+//       onChange: (p, _path, ctx) => {
+//         if (!ctx.initial) setLook(LOOKS[p]);
+//       },
+//     },
+//     style: { value: DEFAULT_STYLE, options: ["mesh", "morph"] },
+//     color: LOOKS[DEFAULT_PRESET].color,
+//     color2: LOOKS[DEFAULT_PRESET].color2,
+//     blending: { value: LOOKS[DEFAULT_PRESET].blending, options: ["additive", "normal"] },
+//     fill: { value: LOOKS[DEFAULT_PRESET].fill, min: 0, max: 1 },
+//     lines: { value: LOOKS[DEFAULT_PRESET].lines, min: 0, max: 1 },
+//     fresnel: { value: LOOKS[DEFAULT_PRESET].fresnel, min: 0.5, max: 6 },
+//     scan: { value: LOOKS[DEFAULT_PRESET].scan, min: 0, max: 1 },
+//     edge: { value: LOOKS[DEFAULT_PRESET].edge, min: 0, max: 1.5 },
+//     ca: { value: LOOKS[DEFAULT_PRESET].ca, min: 0, max: 1 },
+//     dots: { value: LOOKS[DEFAULT_PRESET].dots, min: 0, max: 1 },
+//     point: { value: LOOKS[DEFAULT_PRESET].point, min: 0.5, max: 6 },
+//     scatter: { value: LOOKS[DEFAULT_PRESET].scatter, min: 0, max: 2 },
+//   }));
+
+//   // лоадер (как у вас было)
+//   useEffect(() => {
+//     const timer = setTimeout(() => setIsFadingOut(true), 1500);
+//     const removeLoadingScreen = setTimeout(() => setIsLoading(false), 2300);
+//     return () => {
+//       clearTimeout(timer);
+//       clearTimeout(removeLoadingScreen);
+//     };
+//   }, []);
+
+//   // смена слова/модели с защитой от слишком частых переключений
+//   const change = useCallback((next) => {
+//     if (leavingRef.current) return;
+//     const now = performance.now();
+//     if (now < lockRef.current) return;
+//     lockRef.current = now + LOCK_MS;
+//     setIndex(next);
+//   }, []);
+
+//   const step = useCallback(
+//     (dir) => change((index + dir + SLIDES.length) % SLIDES.length),
+//     [change, index]
+//   );
+
+//   // автосмена: таймер перезапускается после каждой смены
+//   useEffect(() => {
+//     if (isLoading) return;
+//     const id = setTimeout(() => step(1), AUTO_MS);
+//     return () => clearTimeout(id);
+//   }, [index, isLoading, step]);
+
+//   // колесо мыши и клавиши
+//   useEffect(() => {
+//     if (isLoading) return;
+//     const onWheel = (e) => {
+//       if (Math.abs(e.deltaY) < 20) return;
+//       step(e.deltaY > 0 ? 1 : -1);
+//     };
+//     const onKey = (e) => {
+//       if (e.key === "ArrowDown" || e.key === "ArrowRight") step(1);
+//       if (e.key === "ArrowUp" || e.key === "ArrowLeft") step(-1);
+//     };
+//     window.addEventListener("wheel", onWheel, { passive: true });
+//     window.addEventListener("keydown", onKey);
+//     return () => {
+//       window.removeEventListener("wheel", onWheel);
+//       window.removeEventListener("keydown", onKey);
+//     };
+//   }, [isLoading, step]);
+
+//   // свайп на телефоне
+//   const onTouchStart = (e) => (touchY.current = e.touches[0].clientY);
+//   const onTouchEnd = (e) => {
+//     if (touchY.current == null) return;
+//     const dy = touchY.current - e.changedTouches[0].clientY;
+//     touchY.current = null;
+//     if (Math.abs(dy) > 50) step(dy > 0 ? 1 : -1);
+//   };
+
+//   const goCatalogue = () => {
+//     if (leavingRef.current) return;
+//     leavingRef.current = true;
+//     setPhase("dive");
+//     const dive = reduced ? 0 : DIVE_MS;
+//     timers.current.push(
+//       setTimeout(() => setPhase("loading"), dive),
+//       setTimeout(() => navigate("/catalogue"), dive + LOAD_MS)
+//     );
+//   };
+
+//   const isLast = index === SLIDES.length - 1;
+
+//   /*
+//     Раскладка (одинаково на десктопе и мобиле):
+
+//       ┌────────────────────────┐
+//       │  сцена (flex-1)        │  ← 3D-канвас (z-5); на десктопе — на весь экран
+//       │   модель               │
+//       ├────────────────────────┤
+//       │  > СЛОВО_              │  ← низ (z-10): слово, кнопка, полоски
+//       │  [ EXPLORE ]           │
+//       │  ▬▬  ▬▬  ▬▬  ▬▬        │
+//       └────────────────────────┘
+//   */
+//   return (
+//     <>
+//       {(isLoading || phase === "loading") && (
+//         <LoadingScreen isFadingOut={phase === "loading" ? false : isFadingOut} />
+//       )}
+
+//       {/* панель настройки эффектов: только с ?debug */}
+//       <Leva hidden={!debug} collapsed />
+
+//       {/* 100svh вместо h-screen: на телефонах не прыгает от адресной строки */}
+//       <div
+//         className="relative flex h-screen h-[100svh] w-full flex-col overflow-hidden"
+//         style={{ touchAction: "none" }}
+//         onTouchStart={onTouchStart}
+//         onTouchEnd={onTouchEnd}
+//       >
+//         {/* <picture>
+         
+//           <source srcSet="/project2.png" media="(max-width: 1024px)" />
+     
+//           <img
+//             src="/project.png"
+//             alt="Project"
+//             className="absolute top-0 left-0 w-full h-full object-cover"
+//           />
+//         </picture> */}
+
+//         {/* ===== Сцена: 3D-модель ===== */}
+//         <div className="relative min-h-0 flex-1 md:absolute md:inset-0">
+//           {/* 3D-сцена; клики проходят насквозь */}
+//           {!isLoading && (
+//             <div className="pointer-events-none absolute inset-0 z-[5]">
+//               <Safe>
+//               <Canvas
+//                 camera={{ position: [0, 1.4, 4.2], fov: 35 }}
+//                 dpr={[1, 1.75]}
+//                 gl={{ alpha: true }}
+//               >
+//                 <Suspense fallback={null}>
+//                   {look.style === "morph" ? (
+//                     <MorphPoints
+//                       models={MODELS}
+//                       activeIndex={index}
+//                       look={look}
+//                       zoom={zoom}
+//                       lift={lift}
+//                       dive={phase !== "idle"}
+//                       diveSec={DIVE_MS / 1000}
+//                       reduced={reduced}
+//                       glitchRef={glitchRef}
+//                     />
+//                   ) : (
+//                     <SkateparkStage
+//                       models={MODELS}
+//                       mode="swap"
+//                       activeIndex={index}
+//                       look={look}
+//                       zoom={zoom}
+//                       lift={lift}
+//                       dive={phase !== "idle"}
+//                       diveSec={DIVE_MS / 1000}
+//                       reduced={reduced}
+//                       glitchRef={glitchRef}
+//                     />
+//                   )}
+
+//                 </Suspense>
+
+//                 {/* танцующие человечки только на слайде Events.
+//                     Свой Suspense и Safe: если FBX грузится долго или не загрузился,
+//                     модели и текст всё равно показываются. */}
+//                 <Safe>
+//                   <Suspense fallback={null}>
+//                     <Dancers
+//                       visible={index === EVENTS_INDEX && !leaving}
+//                       url={DANCER_URL}
+//                       look={look}
+//                       reduced={reduced}
+//                       {...DANCERS}
+//                     />
+//                   </Suspense>
+//                 </Safe>
+
+//                 {/* хроматическая аберрация (ca = 0 → выключена) */}
+//                 <Effects amount={isDesktop ? look.ca : 0} glitchRef={glitchRef} />
+//               </Canvas>
+//               </Safe>
+//             </div>
+//           )}
+//         </div>
+
+//         {/* ===== Низ: кнопка + индикаторы ===== */}
+//         <div className="relative z-10 flex flex-col items-center gap-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:absolute md:inset-x-0 md:bottom-0 md:pb-8">
+//           {/* слово под фигурой: программный текст, декодируется при смене */}
+//           <GlitchText
+//             text={`> ${SLIDES[index].word}`}
+//             active={!isLoading && !leaving}
+//             reduced={reduced}
+//             cursor
+//             color={isLast ? "#f9a8d4" : look.color}
+//             className="text-center"
+//             style={{ fontSize: "clamp(18px, 5.2vw, 40px)", letterSpacing: "0.14em", opacity: 0.9 }}
+//           />
+
+//           {/* кнопка в том же стиле; клик → наезд модели → ваш LoadingScreen → /catalogue */}
+//           <GlitchButton
+//             label="explore"
+//             onClick={goCatalogue}
+//             active={!isLoading && !leaving}
+//             reduced={reduced}
+//             color={isLast ? "#f9a8d4" : look.color}
+//           />
+
+//           {/* «сторис»: 4 полоски. Прошедшие залиты, текущая заполняется
+//               за AUTO_MS (ровно до автосмены), остальные пустые. Клик → к слову. */}
+//           <div
+//             className={`flex w-[min(78vw,320px)] items-center gap-1.5 transition-opacity duration-300 ${
+//               leaving ? "pointer-events-none opacity-0" : ""
+//             }`}
+//           >
+//             {SLIDES.map((s, i) => (
+//               <button
+//                 key={s.word}
+//                 aria-label={s.word}
+//                 onClick={() => i !== index && change(i)}
+//                 className="group flex-1 cursor-pointer py-2"
+//               >
+//                 <div className="h-[3px] overflow-hidden rounded-full bg-white/25 transition-colors group-hover:bg-white/40">
+//                   {i < index && <div className="h-full w-full bg-white" />}
+//                   {i === index && (
+//                     <motion.div
+//                       key={index}
+//                       className="h-full w-full origin-left bg-white"
+//                       initial={{ scaleX: 0 }}
+//                       animate={{ scaleX: isLoading ? 0 : 1 }}
+//                       transition={{ duration: reduced ? 0 : AUTO_MS / 1000, ease: "linear" }}
+//                     />
+//                   )}
+//                 </div>
+//               </button>
+//             ))}
+//           </div>
+//         </div>
+//       </div>
+//     </>
+//   );
+// }
+const GLB = {
+  sp1: "https://res.cloudinary.com/dbx6muxub/image/upload/v1793542923/sp1_f0qnhd.glb",
+  mini: "https://res.cloudinary.com/dbx6muxub/image/upload/v1794991173/mini_pwew3g.glb",
+  logo: "https://res.cloudinary.com/dbx6muxub/image/upload/v1786869663/logo_alatkf.glb",
+  park: "https://res.cloudinary.com/dbx6muxub/image/upload/v1786811336/model_eteyx8.glb",
+};
+
+/*
+  models — модели слайда на десктопе.
+  mobile — (необязательно) модели слайда на телефоне. Можно несколько:
+           они встают в столбик по position: [x, y, z]; y плюс — выше, минус — ниже.
+           Одну и ту же модель можно повторять; rotY (градусы) поворачивает копию,
+           чтобы они не были одинаковыми. Нет mobile — на телефоне то же, что на десктопе.
+  scale  — размер конкретной модели (1 = исходный).
+*/
+const SLIDES = [
+  {
+    word: "Skateparks",
+    models: [{ url: GLB.sp1, scale: 1.15 }],
+    mobile: [
+      { url: GLB.sp1, scale: 0.7, position: [0, 1.5, 0] },
+      { url: GLB.sp1, scale: 0.7, position: [0, -1.5, 0], rotY: 140 },
+    ],
+  },
+  {
+    word: "Ramps",
+    models: [{ url: GLB.mini, scale: 1.0 }],
+    mobile: [
+      { url: GLB.mini, scale: 0.6, position: [0, 1.7, 0] },
+      { url: GLB.mini, scale: 0.6, position: [0, 0, 0], rotY: 90 },
+      { url: GLB.mini, scale: 0.6, position: [0, -1.7, 0], rotY: 200 },
+    ],
+  },
+  { word: "Events", models: [{ url: GLB.logo, scale: 1.1 }] },
+  { word: "Parkramps", models: [{ url: GLB.park, scale: 1.0 }] },
+];
+
+// PNG-фото в том же глитч-стиле (например скейтер над скейтпарком).
+// slide — на каком слайде появляется; position — где стоит (единицы сцены, как у моделей);
+// height — высота; mobilePosition — другое место на телефоне. Файл положите в /public.
+const SPRITES = [
+  { slide: 0, src: "https://res.cloudinary.com/dbx6muxub/image/upload/v1793545970/2020_peb5wz.jpg", position: [0, 1.1, 0.4], height: 1.3, mobilePosition: [0, 0, 0.5] },
+];
+
+// Танцующие человечки на слайде Events.
+// Нужен FBX с mixamo.com (Format: FBX Binary, Skin: With Skin, лучше In Place).
+// Загрузите файл в Cloudinary (как raw) и вставьте ссылку.
+const EVENTS_INDEX = 2;
+const DANCER_URL = "https://res.cloudinary.com/dbx6muxub/raw/upload/v1795021355/Hip_Hop_Dancing_1_flomq0.fbx";
+// Где стоят человечки (все смотрят на центр, где модель).
+// x: влево/вправо, y: вверх/вниз, z: ближе к камере (+) / дальше (−).
+// scale — размер конкретного человечка, turn — доворот в градусах.
 const DANCERS = {
   height: 0.7,
   target: [0, 0, 0],
@@ -1197,9 +1612,6 @@ const DANCERS = {
   ],
 };
 
-// грузим модели, пока висит LoadingScreen
-preloadModels(MODELS);
-useFBX.preload(DANCER_URL);
 
 const AUTO_MS = 5000; // автосмена (переход длится ~2 с)
 const LOCK_MS = 2200; // пауза после смены, чтобы анимация успела доиграть
@@ -1209,8 +1621,9 @@ const LOCK_MS = 2200; // пауза после смены, чтобы анима
 const DEFAULT_PRESET = "hologram";
 const DEFAULT_STYLE = "mesh"; // 'mesh' (сетка) | 'morph' (точки, перетекают друг в друга)
 
-// Размер моделей: 1 = исходный. Меньше — модель меньше, больше — крупнее.
-const DESKTOP_ZOOM = 1.35; // ширина ≥ 768px (было 1.6)
+// Размер и положение моделей. zoom: 1 = исходный размер.
+// lift — сдвиг вверх (единицы сцены): освобождает место под слово и кнопку.
+const DESKTOP_ZOOM = 1.3; // ширина ≥ 768px
 const MOBILE_ZOOM = 0.85; // телефоны
 const DESKTOP_LIFT = 0.35;
 const MOBILE_LIFT = 0;
@@ -1269,6 +1682,21 @@ export default function MenuPage() {
   const zoom = isDesktop ? DESKTOP_ZOOM : MOBILE_ZOOM;
   const lift = isDesktop ? DESKTOP_LIFT : MOBILE_LIFT;
 
+  // модели для текущего устройства: плоский список + «какие модели на каком слайде»
+  const layouts = useMemo(
+    () => SLIDES.map((sl) => (isDesktop ? sl.models : sl.mobile ?? sl.models)),
+    [isDesktop]
+  );
+  const flatModels = useMemo(() => layouts.flat(), [layouts]);
+  const slideMap = useMemo(() => {
+    let k = 0;
+    return layouts.map((l) => l.map(() => k++));
+  }, [layouts]);
+  const morphModels = useMemo(() => layouts.map((l) => l[0]), [layouts]); // morph: по одной модели на слайд
+  useEffect(() => {
+    preloadModels(flatModels);
+  }, [flatModels]);
+
   const reduced =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1301,15 +1729,34 @@ export default function MenuPage() {
     scatter: { value: LOOKS[DEFAULT_PRESET].scatter, min: 0, max: 2 },
   }));
 
-  // лоадер (как у вас было)
+  // лоадер: держим, пока реально не загрузятся модели (минимум 1.5 с, максимум 9 с).
+  // Канвас монтируется сразу, поэтому модели грузятся и «прогреваются» под загрузчиком.
+  const { progress } = useProgress();
+  const [minDone, setMinDone] = useState(false);
+  const [giveUp, setGiveUp] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setIsFadingOut(true), 1500);
-    const removeLoadingScreen = setTimeout(() => setIsLoading(false), 2300);
+    const a = setTimeout(() => setMinDone(true), 1500);
+    const b = setTimeout(() => setGiveUp(true), 9000);
     return () => {
-      clearTimeout(timer);
-      clearTimeout(removeLoadingScreen);
+      clearTimeout(a);
+      clearTimeout(b);
     };
   }, []);
+  const assetsReady = progress >= 100 || giveUp;
+  useEffect(() => {
+    if (!(minDone && assetsReady)) return;
+    setIsFadingOut(true);
+    const t = setTimeout(() => setIsLoading(false), 800);
+    return () => clearTimeout(t);
+  }, [minDone, assetsReady]);
+
+  // танцоры (тяжёлый FBX) подключаем позже, когда первая анимация уже отыграла
+  const [dancersOn, setDancersOn] = useState(false);
+  useEffect(() => {
+    if (isLoading) return;
+    const t = setTimeout(() => setDancersOn(true), 2500);
+    return () => clearTimeout(t);
+  }, [isLoading]);
 
   // смена слова/модели с защитой от слишком частых переключений
   const change = useCallback((next) => {
@@ -1401,32 +1848,32 @@ export default function MenuPage() {
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
-        {/* <picture>
-         
+        <picture>
+          {/* для телефонов и планшетов */}
           <source srcSet="/project2.png" media="(max-width: 1024px)" />
-     
+          {/* для десктопа */}
           <img
             src="/project.png"
             alt="Project"
             className="absolute top-0 left-0 w-full h-full object-cover"
           />
-        </picture> */}
+        </picture>
 
         {/* ===== Сцена: 3D-модель ===== */}
         <div className="relative min-h-0 flex-1 md:absolute md:inset-0">
           {/* 3D-сцена; клики проходят насквозь */}
-          {!isLoading && (
-            <div className="pointer-events-none absolute inset-0 z-[5]">
+          <div className="pointer-events-none absolute inset-0 z-[5]">
               <Safe>
               <Canvas
                 camera={{ position: [0, 1.4, 4.2], fov: 35 }}
-                dpr={[1, 1.75]}
-                gl={{ alpha: true }}
+                dpr={[1, isDesktop ? 1.5 : 1.25]}
+                gl={{ alpha: true, antialias: false, powerPreference: "high-performance" }}
               >
                 <Suspense fallback={null}>
                   {look.style === "morph" ? (
                     <MorphPoints
-                      models={MODELS}
+                      models={morphModels}
+                      enabled={!isLoading}
                       activeIndex={index}
                       look={look}
                       zoom={zoom}
@@ -1438,7 +1885,9 @@ export default function MenuPage() {
                     />
                   ) : (
                     <SkateparkStage
-                      models={MODELS}
+                      models={flatModels}
+                      slideMap={slideMap}
+                      enabled={!isLoading}
                       mode="swap"
                       activeIndex={index}
                       look={look}
@@ -1453,27 +1902,48 @@ export default function MenuPage() {
 
                 </Suspense>
 
-                {/* танцующие человечки только на слайде Events.
-                    Свой Suspense и Safe: если FBX грузится долго или не загрузился,
-                    модели и текст всё равно показываются. */}
-                <Safe>
-                  <Suspense fallback={null}>
-                    <Dancers
-                      visible={index === EVENTS_INDEX && !leaving}
-                      url={DANCER_URL}
-                      look={look}
-                      reduced={reduced}
-                      {...DANCERS}
-                    />
-                  </Suspense>
-                </Safe>
+                {/* танцующие человечки только на слайде Events. Подключаются позже
+                    (тяжёлый FBX), со своим Suspense и Safe: если грузится долго или
+                    не загрузился, модели и текст всё равно показываются. */}
+                {dancersOn && (
+                  <Safe>
+                    <Suspense fallback={null}>
+                      <Dancers
+                        visible={index === EVENTS_INDEX && !leaving}
+                        url={DANCER_URL}
+                        look={look}
+                        reduced={reduced}
+                        {...DANCERS}
+                      />
+                    </Suspense>
+                  </Safe>
+                )}
+
+                {/* PNG-фото в стиле моделей (SPRITES выше) */}
+                {SPRITES.map((sp, i) => (
+                  <Safe key={i}>
+                    <Suspense fallback={null}>
+                      <GlitchSprite
+                        src={sp.src}
+                        position={isDesktop ? sp.position : sp.mobilePosition ?? sp.position}
+                        height={sp.height}
+                        visible={index === sp.slide && !leaving}
+                        look={look}
+                        zoom={zoom}
+                        lift={lift}
+                        reduced={reduced}
+                      />
+                    </Suspense>
+                  </Safe>
+                ))}
+
+                {debug && <Stats />} {/* FPS: только с ?debug */}
 
                 {/* хроматическая аберрация (ca = 0 → выключена) */}
                 <Effects amount={isDesktop ? look.ca : 0} glitchRef={glitchRef} />
               </Canvas>
               </Safe>
             </div>
-          )}
         </div>
 
         {/* ===== Низ: кнопка + индикаторы ===== */}
@@ -1532,6 +2002,7 @@ export default function MenuPage() {
     </>
   );
 }
+
 
 // // Если что-то в 3D упало (не загрузился файл, нет WebGL), страница не белеет —
 // // просто не показывается этот кусок. Причина будет в консоли.

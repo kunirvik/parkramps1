@@ -32,7 +32,10 @@ export default function GlitchButton({
       onPointerLeave={() => setHover(false)}
       onFocus={() => setTick((t) => t + 1)}
       className={`cursor-pointer px-6 py-3 text-sm uppercase transition-transform active:scale-95 ${className}`}
+      tabIndex={active ? 0 : -1}
       style={{
+        opacity: active ? 1 : 0, // рамка гаснет вместе с рассыпающимся текстом
+        pointerEvents: active ? 'auto' : 'none',
         fontFamily: MONO,
         letterSpacing: '0.18em',
         color,
@@ -43,7 +46,7 @@ export default function GlitchButton({
         boxShadow: hover
           ? '0.18em 0 0 rgba(255,60,120,.55), -0.18em 0 0 rgba(60,220,255,.55)'
           : 'none',
-        transition: 'background .15s, box-shadow .1s, transform .1s',
+        transition: `background .15s, box-shadow .1s, transform .1s, opacity ${active ? '.2s' : '.3s .25s'}`,
       }}
     >
       <span aria-hidden="true" style={{ opacity: 0.7 }}>[ </span>

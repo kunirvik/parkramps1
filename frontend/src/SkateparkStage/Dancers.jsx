@@ -137,13 +137,12 @@
 // }
 
 
-
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useFBX } from '@react-three/drei';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { LOOKS, makeMaterial, applyLook } from './GlitchMaterial';
+import { LOOKS, makeMaterial, applyLook } from './glitchMaterial';
 
 /*
   Танцующие человечки из Mixamo (FBX) в том же глитч-стиле.
@@ -200,6 +199,7 @@ export default function Dancers({
   const n = spots ? spots.length : count;
   const groups = useRef([]);
   const state = useRef({ m: 0 });
+  const warm = useRef(0);
 
   const rig = useMemo(() => {
     fbx.updateMatrixWorld(true);
@@ -236,11 +236,23 @@ export default function Dancers({
     return { dancers, k, offset: [-center.x * k, -box.min.y * k, -center.z * k] };
   }, [fbx, n, height, clipIndex]);
 
+  const lookKey = JSON.stringify(look);
   useEffect(() => {
     rig.dancers.forEach((d) => applyLook(d.mats, look));
-  }, [rig, look]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rig, lookKey]);
 
   useFrame(({ clock }, delta) => {
+    // первые кадры рисуем всех невидимыми (reveal 0): компиляция шейдеров и загрузка
+    // геометрии происходят сразу, а не в момент первого появления
+    if (warm.current < 3) {
+      warm.current++;
+      rig.dancers.forEach((d, i) => {
+        d.mats.forEach((m) => (m.uniforms.uReveal.value = 0));
+        if (groups.current[i]) groups.current[i].visible = true;
+      });
+      return;
+    }
     const s = state.current;
     const dir = visible ? 1 : -1;
     s.m = THREE.MathUtils.clamp(s.m + dir * delta * (visible ? 1 / 1.5 : 1 / 0.55), 0, 1);
