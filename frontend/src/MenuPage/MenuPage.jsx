@@ -531,22 +531,7 @@
 //     </div></>
 //   );
 // }
-import { Component, useState, useEffect, useRef, useCallback, useMemo, Suspense } from "react";
-import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Canvas } from "@react-three/fiber";
-import { Stats, useProgress } from "@react-three/drei";
-import { Leva, useControls } from "leva";
-import LoadingScreen from "../LoadingScreen/LodingScreen";
-// поправьте путь под вашу структуру папок
-import SkateparkStage, { preloadModels } from "../SkateparkStage/SkateparkStage";
-import MorphPoints from "../SkateparkStage/MorphPoints";
-import Dancers from "../SkateparkStage/Dancers";
-import Effects from "../SkateparkStage/Effects";
-import GlitchText from "../SkateparkStage/GlitchText";
-import GlitchButton from "../SkateparkStage/GlitchButton";
-import GlitchSprite from "../SkateparkStage/GlitchSprite";
-import { LOOKS } from "../SkateparkStage/glitchMaterial";
+
 // import { Component, useState, useEffect, useRef, useCallback, Suspense } from "react";
 // import { useNavigate } from "react-router-dom";
 // import { motion } from "framer-motion";
@@ -1548,6 +1533,22 @@ import { LOOKS } from "../SkateparkStage/glitchMaterial";
 //     </>
 //   );
 // }
+import { Component, useState, useEffect, useRef, useCallback, useMemo, Suspense } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { Canvas } from "@react-three/fiber";
+import { Stats, useProgress } from "@react-three/drei";
+import { Leva, useControls } from "leva";
+import LoadingScreen from "../LoadingScreen/LodingScreen";
+// поправьте путь под вашу структуру папок
+import SkateparkStage, { preloadModels } from "../SkateparkStage/SkateparkStage";
+import MorphPoints from "../SkateparkStage/MorphPoints";
+import Dancers from "../SkateparkStage/Dancers";
+import Effects from "../SkateparkStage/Effects";
+import GlitchText from "../SkateparkStage/GlitchText";
+import GlitchButton from "../SkateparkStage/GlitchButton";
+import GlitchSprite from "../SkateparkStage/GlitchSprite";
+import { LOOKS } from "../SkateparkStage/glitchMaterial";
 const GLB = {
   sp1: "https://res.cloudinary.com/dbx6muxub/image/upload/v1793542923/sp1_f0qnhd.glb",
   mini: "https://res.cloudinary.com/dbx6muxub/image/upload/v1794991173/mini_pwew3g.glb",
