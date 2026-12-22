@@ -745,6 +745,8 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useIsDesktop } from "../hooks/useIsDesktop";
+import GlitchPlate from "../SkateparkStage/GlitchPlate"
+const PLATE_COLOR = "#cfe3ff";
 const OVERFLOW_TOLERANCE = 20; // px — если текст выше клампа не более чем на это значение, кнопку не показываем
 const SWIPE_THRESHOLD = 40; // px — минимальный горизонтальный сдвиг пальца, чтобы считать это свайпом
 const TAB_SLIDE_OFFSET = 28; // px — на сколько новая вкладка "въезжает" сбоку
