@@ -142,7 +142,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useFBX } from '@react-three/drei';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { LOOKS, makeMaterial, applyLook } from './glitchMaterial';
+import { LOOKS, makeMaterial, applyLook } from './GlitchMaterial';
 
 /*
   Танцующие человечки из Mixamo (FBX) в том же глитч-стиле.

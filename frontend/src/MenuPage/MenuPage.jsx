@@ -1548,7 +1548,7 @@ import Effects from "../SkateparkStage/Effects";
 import GlitchText from "../SkateparkStage/GlitchText";
 import GlitchButton from "../SkateparkStage/GlitchButton";
 import GlitchSprite from "../SkateparkStage/GlitchSprite";
-import { LOOKS } from "../SkateparkStage/glitchMaterial";
+import { LOOKS } from "../SkateparkStage/GlitchMaterial";
 const GLB = {
   sp1: "https://res.cloudinary.com/dbx6muxub/image/upload/v1793542923/sp1_f0qnhd.glb",
   mini: "https://res.cloudinary.com/dbx6muxub/image/upload/v1794991173/mini_pwew3g.glb",

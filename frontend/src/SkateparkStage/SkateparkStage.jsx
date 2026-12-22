@@ -496,7 +496,7 @@ import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshSurfaceSampler } from 'three/examples/jsm/math/MeshSurfaceSampler.js';
-import { LOOKS } from './glitchMaterial';
+import { LOOKS } from './GlitchMaterial';
 
 /*
   Режим morph: каждая модель превращается в облако точек, а при смене слова
