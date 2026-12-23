@@ -775,8 +775,8 @@ const Accordion = ({
  
  const isDesktop = isDesktopProp ?? internalIsDesktop;
   const openIndex = controlled ? externalOpenIndex : internalOpenIndex;
-
-const activeIndex = isDesktop ? openIndex : (openIndex ?? defaultOpenIndexDesktop);
+const activeIndex = openIndex;
+// const activeIndex = isDesktop ? openIndex : (openIndex ?? defaultOpenIndexDesktop);
   const setOpenIndex = controlled ? onToggle : setInternalOpenIndex;
 
   const [pendingIndex, setPendingIndex] = useState(null);
@@ -851,11 +851,11 @@ const activeIndex = isDesktop ? openIndex : (openIndex ?? defaultOpenIndexDeskto
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  useEffect(() => {
-  if (!isDesktop && openIndex === null) {
-    setOpenIndex(defaultOpenIndexDesktop);
-  }
-}, [isDesktop]); //
+//   useEffect(() => {
+//   if (!isDesktop && openIndex === null) {
+//     setOpenIndex(defaultOpenIndexDesktop);
+//   }
+// }, [isDesktop]); //
 
   /* -------------------- СМЕНА ПРОДУКТА (forceCloseTrigger) -------------------- */
   // СИНХРОННАЯ часть: через useLayoutEffect — ДО отрисовки браузером.
