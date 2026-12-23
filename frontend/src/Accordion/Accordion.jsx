@@ -920,6 +920,7 @@ const activeIndex = openIndex;
     if (!isDesktop ) {
       setDirection(index > openIndex ? 1 : -1);
       setOpenIndex(index)
+      return;
     }
 
     if (isDesktop) {
