@@ -839,17 +839,17 @@ const activeIndex = isDesktop ? openIndex : (openIndex ?? defaultOpenIndexDeskto
       // setIsDesktop(desktop);
       setClampSize(desktop ? getDesktopClamp() : getMobileClamp());
 
-      if ( !isDesktop && openIndex === null) {
+      // if ( !isDesktop && openIndex === null) {
         
-          setOpenIndex(defaultOpenIndexDesktop);
-      }
+      //     setOpenIndex(defaultOpenIndexDesktop);
+      // }
       
       }
 
 
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [openIndex, defaultOpenIndexDesktop, controlled, setOpenIndex]);
+  }, []);
 
   useEffect(() => {
   if (!isDesktop && openIndex === null) {
