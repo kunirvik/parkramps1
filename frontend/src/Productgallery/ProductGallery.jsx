@@ -1147,12 +1147,12 @@ const handleStageClick = useCallback(() => {
           // className="custom-swiper h-[clamp(250px,calc(100px+19.5vw),600px)]"
           className="custom-swiper h-[min(32vh,300px)] lg:h-[clamp(250px,calc(100px+19.5vw),600px)]"
             // className="custom-swiper h-[250px] sm:h-[300px] md:h-[350px]"
-            modules={[Pagination, Mousewheel, Thumbs]}
+            modules={[Pagination, Mousewheel]}
             pagination={{ clickable: true, el: ".custom-swiper-pagination" }}
             mousewheel={true}
             direction="horizontal"
             centeredSlides={true}
-            thumbs={{ swiper: swiperInstances.thumbs }}
+            // thumbs={{ swiper: swiperInstances.thumbs }}
             spaceBetween={20}
             initialSlide={state.activeProductIndex}
             speed={swiperConfig.SPEED}
