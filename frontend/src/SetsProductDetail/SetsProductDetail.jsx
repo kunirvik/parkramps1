@@ -847,7 +847,7 @@ useEffect(() => {
       prev.purchase === null && prev.product === null && prev.virobi === null;
     return nothingOpen ? { ...prev, product: 0 } : prev;
   });
-}, [isDesktop, setAccordionState, updateState]); 
+}, [isDesktop, setAccordionState, updateState]);
 // useEffect(() => {
 //   if (prevIsDesktopRef.current === isDesktop) return;
 //   prevIsDesktopRef.current = isDesktop;
